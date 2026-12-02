@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>AI 套餐与订阅 · Cloud Ops Toolkit</title>
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+  <link rel="stylesheet" href="/portal-assets/subscriptions.css">
+  <script defer src="/owner/dashboard-time.js"></script>
+  <script defer src="/portal-assets/portal-common.js"></script>
+  <script defer src="/portal-assets/subscriptions.js"></script>
+</head>
+<body data-page="subscriptions">
+  <a class="p-skip-link" href="#main">跳至 AI 额度总览</a>
+  <header class="p-topbar">
+    <div class="p-shell p-topbar-inner">
+      <div class="p-topbar-lead">
+        <a class="p-brand" href="/" aria-label="Cloud Ops Toolkit"><span class="p-brand-mark" aria-hidden="true">C</span>Cloud Ops Toolkit</a>
+        <a class="p-back-home" href="/">← 主页</a>
+      </div>
+      <nav class="p-desktop-nav" aria-label="主导航">
+        <a href="/">
+          <svg class="p-nav-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>主页</span>
+        </a>
+        <a href="/#compute">
+          <svg class="p-nav-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+          <span>算力</span>
+        </a>
+        <a href="/subscriptions/" aria-current="page">
+          <svg class="p-nav-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+          <span>AI 订阅</span>
+        </a>
+      </nav>
+      <div class="p-topbar-actions">
+        <button class="p-btn p-btn-sm" id="sub-reload" type="button">刷新</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="p-shell p-main" id="main" tabindex="-1">
+    <header class="sub-top-header">
+      <div class="sub-title-cluster">
+        <div class="sub-title-row">
+          <h1>AI 额度总览</h1>
+          <span class="p-pill" id="sub-access-pill" data-tone="unknown">读取中</span>
+        </div>
+        <p class="sub-clock-inline" id="beijing-clock-line" hidden>北京时间 <time id="beijing-clock"></time></p>
+      </div>
+      <div class="sub-header-right">
+        <div class="sub-write-group" id="sub-write-actions" hidden>
+          <button class="p-btn p-btn-primary p-btn-sm" id="btn-add-plan" type="button">+ 套餐</button>
+          <button class="p-btn p-btn-sm" id="btn-add-window" type="button">+ 窗口</button>
+          <button class="p-btn p-btn-sm" id="btn-add-card" type="button">+ 重置卡</button>
+        </div>
+      </div>
+    </header>
+
+    <p class="p-banner" id="sub-banner" role="status" hidden></p>
+
+    <section class="sub-pulse-strip" id="ai-pulse-strip" aria-label="AI 额度实时脉搏">
+      <button class="sub-pulse-cell" id="pulse-best-btn" type="button">
+        <span class="sub-pulse-label">最充裕账号</span>
+        <strong class="sub-pulse-val" id="pulse-best-val">—</strong>
+        <span class="sub-pulse-sub" id="pulse-best-sub">读取中</span>
+      </button>
+      <button class="sub-pulse-cell" id="pulse-reset-btn" type="button">
+        <span class="sub-pulse-label">最近恢复</span>
+        <strong class="sub-pulse-val" id="pulse-reset-val">—</strong>
+        <span class="sub-pulse-sub" id="pulse-reset-sub">对齐服务器北京时间</span>
+      </button>
+      <a class="sub-pulse-cell" href="#reset-cards" id="pulse-cards-link">
+        <span class="sub-pulse-label">重置卡库存</span>
+        <strong class="sub-pulse-val" id="pulse-cards-val">—</strong>
+        <span class="sub-pulse-sub" id="pulse-cards-sub">区分观测与手工</span>
+      </a>
+      <div class="sub-pulse-cell">
+        <span class="sub-pulse-label">本轮周值（API 等价 USD）</span>
+        <strong class="sub-pulse-val" id="pulse-weekly-val">—</strong>
+        <span class="sub-pulse-sub" id="pulse-weekly-sub">按账号分列，不跨源叠加</span>
+      </div>
+    </section>
+
+    <div class="sub-controls" aria-label="筛选与排序">
+      <div class="sub-controls-left">
+        <div class="p-seg" role="group" aria-label="按供应商筛选" id="provider-filter">
+          <button type="button" data-provider="all" aria-pressed="true">全部<span class="sub-filter-count" data-count-for="all">0</span></button>
+          <button type="button" data-provider="gpt" aria-pressed="false">GPT<span class="sub-filter-count" data-count-for="gpt">0</span></button>
+          <button type="button" data-provider="claude" aria-pressed="false">Claude<span class="sub-filter-count" data-count-for="claude">0</span></button>
+          <button type="button" data-provider="gemini" aria-pressed="false">Gemini<span class="sub-filter-count" data-count-for="gemini">0</span></button>
+        </div>
+      </div>
+      <div class="sub-controls-right">
+        <span class="sub-sort-label" id="sort-label">排序</span>
+        <div class="p-seg sub-sort-seg" role="group" aria-labelledby="sort-label" id="sort-filter">
+          <button type="button" data-sort="next_reset" aria-pressed="true">最近恢复</button>
+          <button type="button" data-sort="headroom" aria-pressed="false">剩余最多</button>
+          <button type="button" data-sort="weekly_value" aria-pressed="false">周值最高</button>
+          <button type="button" data-sort="provider" aria-pressed="false">按厂商</button>
+        </div>
+        <button class="p-btn p-btn-ghost p-btn-sm" id="toggle-archived" type="button" aria-pressed="false" hidden>显示已归档</button>
+      </div>
+    </div>
+
+    <section class="p-section" id="ai-accounts-section" aria-label="各账号实时额度与周值">
+      <div id="ai-accounts-root">
+        <p class="p-banner" data-tone="info">正在读取账号额度与周值…</p>
+      </div>
+    </section>
+
+    <section class="sub-secondary-grid" id="secondary-panels" aria-label="重置卡与近 7 天独立参考">
+      <section class="sub-panel-card" id="reset-cards" aria-labelledby="reset-cards-title">
+        <div class="sub-panel-card-head">
+          <div>
+            <h2 class="sub-panel-card-title" id="reset-cards-title">重置卡台账</h2>
+            <p class="sub-panel-card-sub">观测与手工独立计数，不存卡密、不代兑换</p>
+          </div>
+          <button class="p-btn p-btn-sm" id="btn-add-card-inline" type="button" hidden>+ 登记</button>
+        </div>
+        <div id="reset-cards-body">
+          <p class="p-banner" data-tone="info">正在读取重置卡…</p>
+        </div>
+      </section>
+
+      <section class="sub-panel-card" id="independent-reference" aria-labelledby="independent-ref-title">
+        <div class="sub-panel-card-head">
+          <div>
+            <h2 class="sub-panel-card-title" id="independent-ref-title">近 7 天产品参考</h2>
+            <p class="sub-panel-card-sub">API 等价 USD · 独立来源分别列示，与上方账号周窗有交集，绝不相加</p>
+          </div>
+          <a class="p-section-link" href="/#assets">资产总览</a>
+        </div>
+        <div id="independent-ref-body">
+          <p class="p-banner" data-tone="info">正在读取独立来源汇总…</p>
+        </div>
+      </section>
+    </section>
+
+    <div class="sub-drawers">
+      <details class="p-secondary-drawer" id="diagnostics-drawer">
+        <summary>
+          <span id="diagnostics-summary-title">采集来源与口径诊断</span>
+          <span class="sub-drawer-meta" id="diagnostics-summary-meta">展开查看 T3 来源与计价口径</span>
+        </summary>
+        <div class="p-secondary-body" id="diagnostics-body"></div>
+      </details>
+
+      <details class="p-secondary-drawer" id="legacy-drawer">
+        <summary>
+          <span>其他非 AI 订阅与备用线路观测</span>
+          <span class="sub-drawer-meta">实付分币种统计 · 展开读取</span>
+        </summary>
+        <div class="p-secondary-body" id="legacy-body">
+          <p class="p-banner" data-tone="info">展开后读取备用线路观测与非 AI 订阅记录。</p>
+        </div>
+      </details>
+    </div>
+
+    <datalist id="currency-datalist">
+      <option value="USD"></option>
+      <option value="CNY"></option>
+      <option value="SGD"></option>
+      <option value="EUR"></option>
+      <option value="JPY"></option>
+      <option value="HKD"></option>
+      <option value="GBP"></option>
+    </datalist>
+
+    <!-- 1. Plan Create / Edit Dialog -->
+    <dialog class="p-dialog" id="plan-dialog" aria-labelledby="plan-dialog-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="plan-dialog-title">登记 AI 套餐</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="plan-dialog-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <div class="p-conflict-box" id="plan-conflict" hidden>
+            <p class="p-conflict-title">服务器版本已更新（版本冲突）</p>
+            <p class="p-conflict-desc">请核对服务器当前版本后再决定采用或保留草稿重提。</p>
+            <dl class="p-conflict-dl" id="plan-conflict-dl"></dl>
+            <div class="p-conflict-actions">
+              <button class="p-btn p-btn-sm" id="plan-conflict-adopt" type="button">采用服务器版本</button>
+              <button class="p-btn p-btn-primary p-btn-sm" id="plan-conflict-keep" type="button">保留草稿（按最新版本提交）</button>
+            </div>
+          </div>
+          <p class="p-banner" id="plan-form-banner" role="status" hidden></p>
+          <form id="plan-form" novalidate>
+            <div class="p-form-grid">
+              <div class="p-field">
+                <label for="plan-f-provider">供应商<span class="p-field-req">*</span></label>
+                <select class="p-select" id="plan-f-provider" required>
+                  <option value="gpt">GPT / OpenAI</option>
+                  <option value="claude">Claude / Anthropic</option>
+                  <option value="gemini">Gemini / Google</option>
+                </select>
+                <p class="p-field-err" id="plan-f-provider-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="plan-f-alias">账号 / 套餐别名<span class="p-field-req">*</span></label>
+                <input class="p-input" id="plan-f-alias" type="text" maxlength="100" required autocomplete="off" placeholder="区分同家多个账号">
+                <p class="p-field-err" id="plan-f-alias-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="plan-f-planName">套餐档位名称（可选）</label>
+                <input class="p-input" id="plan-f-planName" type="text" maxlength="100" autocomplete="off" placeholder="未知可留空">
+                <p class="p-field-err" id="plan-f-planName-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <div class="p-field-head">
+                  <label for="plan-f-endsAt-date">套餐结束时间（可选）</label>
+                  <div class="p-mode-switch" role="group" aria-label="到期时间精度">
+                    <button type="button" id="plan-ends-mode-date" aria-pressed="true">仅日期</button>
+                    <button type="button" id="plan-ends-mode-time" aria-pressed="false">北京时间时刻</button>
+                  </div>
+                </div>
+                <input class="p-input" id="plan-f-endsAt-date" type="date">
+                <input class="p-input" id="plan-f-endsAt-dt" type="datetime-local" step="1" hidden>
+                <p class="p-field-hint">仅日期不虚构具体时刻；选择时刻时按北京时间（UTC+8）保存。</p>
+                <p class="p-field-err" id="plan-f-endsAt-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="plan-f-notes">备注（可选）</label>
+                <input class="p-input" id="plan-f-notes" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-hint">单行备注，勿填写账号密码或凭据。</p>
+                <p class="p-field-err" id="plan-f-notes-err" hidden></p>
+              </div>
+            </div>
+            <div class="p-form-actions">
+              <button class="p-btn p-btn-ghost" id="plan-form-cancel" type="button">取消</button>
+              <button class="p-btn p-btn-primary" id="plan-form-submit" type="submit">保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 2. Allowance Window Create / Edit Dialog -->
+    <dialog class="p-dialog" id="win-dialog" aria-labelledby="win-dialog-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="win-dialog-title">添加额度窗口</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="win-dialog-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <div class="p-conflict-box" id="win-conflict" hidden>
+            <p class="p-conflict-title">服务器版本已更新（版本冲突）</p>
+            <p class="p-conflict-desc">请核对服务器最新窗口记录后再选择采用或保留草稿重提。</p>
+            <dl class="p-conflict-dl" id="win-conflict-dl"></dl>
+            <div class="p-conflict-actions">
+              <button class="p-btn p-btn-sm" id="win-conflict-adopt" type="button">采用服务器版本</button>
+              <button class="p-btn p-btn-primary p-btn-sm" id="win-conflict-keep" type="button">保留草稿（按最新版本提交）</button>
+            </div>
+          </div>
+          <p class="p-banner" id="win-form-banner" role="status" hidden></p>
+          <form id="win-form" novalidate>
+            <div class="p-form-grid">
+              <div class="p-field" data-span="full">
+                <label for="win-f-planId">所属套餐<span class="p-field-req">*</span></label>
+                <select class="p-select" id="win-f-planId" required></select>
+                <p class="p-field-err" id="win-f-planId-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-title">窗口名称<span class="p-field-req">*</span></label>
+                <input class="p-input" id="win-f-title" type="text" maxlength="100" required autocomplete="off" placeholder="如 5 小时窗口 / 网页消息">
+                <p class="p-field-err" id="win-f-title-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-unit">原始单位<span class="p-field-req">*</span></label>
+                <select class="p-select" id="win-f-unit" required>
+                  <option value="percent">百分比 (%)</option>
+                  <option value="requests">请求次数</option>
+                  <option value="messages">消息条数</option>
+                  <option value="tokens">Tokens</option>
+                  <option value="credits">额度点数</option>
+                  <option value="other">其他单位</option>
+                </select>
+                <p class="p-field-err" id="win-f-unit-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <div class="p-form-grid-3">
+                  <div class="p-field">
+                    <label for="win-f-total">总量（可空）</label>
+                    <input class="p-input" id="win-f-total" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="未知留空">
+                  </div>
+                  <div class="p-field">
+                    <label for="win-f-used">已用（可空）</label>
+                    <input class="p-input" id="win-f-used" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="未知留空">
+                  </div>
+                  <div class="p-field">
+                    <label for="win-f-remaining">剩余（可空）</label>
+                    <input class="p-input" id="win-f-remaining" type="text" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="未知留空">
+                  </div>
+                </div>
+                <p class="p-field-hint">未知字段务必留空，绝不填 0；百分比单位不可超过 100。</p>
+                <p class="p-field-err" id="win-f-qty-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-period">周期类型（可选）</label>
+                <select class="p-select" id="win-f-period">
+                  <option value="">未指定</option>
+                  <option value="fixed">定点周期</option>
+                  <option value="rolling">滚动窗口</option>
+                  <option value="dynamic">厂商动态</option>
+                  <option value="custom">自定义</option>
+                </select>
+              </div>
+              <div class="p-field">
+                <label for="win-f-intervalMinutes">周期分钟数（可选）</label>
+                <input class="p-input" id="win-f-intervalMinutes" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="如 300 / 10080">
+                <p class="p-field-err" id="win-f-intervalMinutes-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-nextResetAt">已知下次重置（北京时间）</label>
+                <input class="p-input" id="win-f-nextResetAt" type="datetime-local" step="1">
+                <p class="p-field-err" id="win-f-nextResetAt-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-anchorAt">定点周期锚点（北京时间）</label>
+                <input class="p-input" id="win-f-anchorAt" type="datetime-local" step="1">
+                <p class="p-field-err" id="win-f-anchorAt-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-sharedKey">共享额度标识（可选）</label>
+                <input class="p-input" id="win-f-sharedKey" type="text" maxlength="80" autocomplete="off" placeholder="同池窗口填相同标识">
+                <p class="p-field-err" id="win-f-sharedKey-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="win-f-source">数据来源（默认 manual）</label>
+                <input class="p-input" id="win-f-source" type="text" maxlength="100" autocomplete="off" placeholder="如 网页端核对 / manual">
+                <p class="p-field-err" id="win-f-source-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <div class="p-field-head">
+                  <label for="win-f-checkedAt">最后核对时间（北京时间，可选）</label>
+                  <button class="p-btn p-btn-ghost p-btn-xs" id="win-fill-now" type="button">填入服务器当前北京时间</button>
+                </div>
+                <input class="p-input" id="win-f-checkedAt" type="datetime-local" step="1">
+                <p class="p-field-err" id="win-f-checkedAt-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="win-f-notes">备注（可选）</label>
+                <input class="p-input" id="win-f-notes" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-err" id="win-f-notes-err" hidden></p>
+              </div>
+            </div>
+            <div class="p-form-actions">
+              <button class="p-btn p-btn-ghost" id="win-form-cancel" type="button">取消</button>
+              <button class="p-btn p-btn-primary" id="win-form-submit" type="submit">保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 3. Reset Card Create / Edit Dialog -->
+    <dialog class="p-dialog" id="card-dialog" aria-labelledby="card-dialog-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="card-dialog-title">登记重置卡</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="card-dialog-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <div class="p-conflict-box" id="card-conflict" hidden>
+            <p class="p-conflict-title">服务器版本已更新（版本冲突）</p>
+            <p class="p-conflict-desc">请核对服务器最新重置卡信息后再选择采用或保留草稿重提。</p>
+            <dl class="p-conflict-dl" id="card-conflict-dl"></dl>
+            <div class="p-conflict-actions">
+              <button class="p-btn p-btn-sm" id="card-conflict-adopt" type="button">采用服务器版本</button>
+              <button class="p-btn p-btn-primary p-btn-sm" id="card-conflict-keep" type="button">保留草稿（按最新版本提交）</button>
+            </div>
+          </div>
+          <p class="p-banner" id="card-form-banner" role="status" hidden></p>
+          <form id="card-form" novalidate>
+            <div class="p-form-grid">
+              <div class="p-field">
+                <label for="card-f-title">重置卡名称<span class="p-field-req">*</span></label>
+                <input class="p-input" id="card-f-title" type="text" maxlength="100" required autocomplete="off">
+                <p class="p-field-err" id="card-f-title-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="card-f-quantity">发放总数量<span class="p-field-req">*</span></label>
+                <input class="p-input" id="card-f-quantity" type="text" inputmode="numeric" maxlength="7" required autocomplete="off" placeholder="非负整数">
+                <p class="p-field-err" id="card-f-quantity-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="card-f-planId">关联套餐（可选）</label>
+                <select class="p-select" id="card-f-planId"></select>
+              </div>
+              <div class="p-field">
+                <label for="card-f-windowId">关联窗口（可选）</label>
+                <select class="p-select" id="card-f-windowId"></select>
+              </div>
+              <div class="p-field" data-span="full">
+                <div class="p-field-head">
+                  <label for="card-f-expiresAt-date">重置卡有效期（可选）</label>
+                  <div class="p-mode-switch" role="group" aria-label="效期精度">
+                    <button type="button" id="card-exp-mode-date" aria-pressed="true">仅日期</button>
+                    <button type="button" id="card-exp-mode-time" aria-pressed="false">北京时间时刻</button>
+                  </div>
+                </div>
+                <input class="p-input" id="card-f-expiresAt-date" type="date">
+                <input class="p-input" id="card-f-expiresAt-dt" type="datetime-local" step="1" hidden>
+                <p class="p-field-err" id="card-f-expiresAt-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="card-f-rules">适用规则（可选）</label>
+                <input class="p-input" id="card-f-rules" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-err" id="card-f-rules-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="card-f-notes">备注（可选）</label>
+                <input class="p-input" id="card-f-notes" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-hint">仅作本地数量与效期台账，严禁填写卡密或兑换码。</p>
+                <p class="p-field-err" id="card-f-notes-err" hidden></p>
+              </div>
+            </div>
+            <div class="p-form-actions">
+              <button class="p-btn p-btn-ghost" id="card-form-cancel" type="button">取消</button>
+              <button class="p-btn p-btn-primary" id="card-form-submit" type="submit">保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 4. Record 1 Reset Card Use Dialog -->
+    <dialog class="p-dialog" id="use-dialog" aria-labelledby="use-dialog-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="use-dialog-title">记录使用 1 张重置卡</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="use-dialog-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <p class="p-banner" data-tone="info" id="use-card-summary"></p>
+          <p class="p-banner" id="use-form-banner" role="status" hidden></p>
+          <form id="use-form" novalidate>
+            <div class="p-form-grid">
+              <div class="p-field" data-span="full">
+                <div class="p-field-head">
+                  <label for="use-f-usedAt">使用时间（北京时间）<span class="p-field-req">*</span></label>
+                  <button class="p-btn p-btn-ghost p-btn-xs" id="use-fill-now" type="button">填入当前服务器时间</button>
+                </div>
+                <input class="p-input" id="use-f-usedAt" type="datetime-local" step="1" required>
+                <p class="p-field-hint">按北京时间（UTC+8）保存，且不能晚于当前服务器时间。</p>
+                <p class="p-field-err" id="use-f-usedAt-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="use-f-notes">使用说明（可选）</label>
+                <input class="p-input" id="use-f-notes" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-hint">仅扣减本地记录，不代兑换、不自动更改官方额度，请勿填卡密。</p>
+                <p class="p-field-err" id="use-f-notes-err" hidden></p>
+              </div>
+            </div>
+            <div class="p-form-actions">
+              <button class="p-btn p-btn-ghost" id="use-form-cancel" type="button">取消</button>
+              <button class="p-btn p-btn-primary" id="use-form-submit" type="submit">确认记录使用 1 张</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 5. Legacy Secondary Subscription Dialog -->
+    <dialog class="p-dialog" id="legacy-dialog" aria-labelledby="legacy-dialog-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="legacy-dialog-title">登记非 AI 订阅</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="legacy-dialog-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <div class="p-conflict-box" id="legacy-conflict" hidden>
+            <p class="p-conflict-title">服务器版本已更新（版本冲突）</p>
+            <dl class="p-conflict-dl" id="legacy-conflict-dl"></dl>
+            <div class="p-conflict-actions">
+              <button class="p-btn p-btn-sm" id="legacy-conflict-adopt" type="button">采用服务器版本</button>
+              <button class="p-btn p-btn-primary p-btn-sm" id="legacy-conflict-keep" type="button">保留草稿（按最新版本提交）</button>
+            </div>
+          </div>
+          <p class="p-banner" id="legacy-form-banner" role="status" hidden></p>
+          <form id="legacy-form" novalidate>
+            <div class="p-form-grid">
+              <div class="p-field" data-span="full">
+                <label for="leg-f-title">项目名称<span class="p-field-req">*</span></label>
+                <input class="p-input" id="leg-f-title" type="text" maxlength="100" required autocomplete="off">
+                <p class="p-field-err" id="leg-f-title-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="leg-f-price">金额（可选）</label>
+                <input class="p-input" id="leg-f-price" type="text" inputmode="decimal" maxlength="18" autocomplete="off" placeholder="未知留空">
+                <p class="p-field-err" id="leg-f-price-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="leg-f-currency">币种（可选）</label>
+                <input class="p-input" id="leg-f-currency" type="text" maxlength="3" list="currency-datalist" autocomplete="off" placeholder="如 USD / CNY">
+                <p class="p-field-err" id="leg-f-currency-err" hidden></p>
+              </div>
+              <div class="p-field">
+                <label for="leg-f-cycle">账期（可选）</label>
+                <select class="p-select" id="leg-f-cycle">
+                  <option value="">未指定</option>
+                  <option value="monthly">月付</option>
+                  <option value="yearly">年付</option>
+                  <option value="quarterly">季付</option>
+                  <option value="weekly">周付</option>
+                  <option value="one_time">一次性</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div class="p-field">
+                <label for="leg-f-renewalDate">续费日期（可选）</label>
+                <input class="p-input" id="leg-f-renewalDate" type="date">
+                <p class="p-field-err" id="leg-f-renewalDate-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="leg-f-url">官方管理链接（可选）</label>
+                <input class="p-input" id="leg-f-url" type="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://example.com/billing">
+                <p class="p-field-hint">仅 https:// 开头，不含 ? 或 #，可留空。</p>
+                <p class="p-field-err" id="leg-f-url-err" hidden></p>
+              </div>
+              <div class="p-field" data-span="full">
+                <label for="leg-f-notes">备注（可选）</label>
+                <input class="p-input" id="leg-f-notes" type="text" maxlength="400" autocomplete="off">
+                <p class="p-field-err" id="leg-f-notes-err" hidden></p>
+              </div>
+            </div>
+            <div class="p-form-actions">
+              <button class="p-btn p-btn-ghost" id="legacy-form-cancel" type="button">取消</button>
+              <button class="p-btn p-btn-primary" id="legacy-form-submit" type="submit">保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 6. Archive / Restore / Use Version Conflict Dialog -->
+    <dialog class="p-dialog" id="ai-sc-dialog" aria-labelledby="ai-sc-title">
+      <div class="p-dialog-inner">
+        <div class="p-dialog-head">
+          <h2 id="ai-sc-title">操作发生版本冲突</h2>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="ai-sc-close" type="button">关闭</button>
+        </div>
+        <div class="p-dialog-body">
+          <div class="p-conflict-box">
+            <p class="p-conflict-title">服务器上的记录已更新</p>
+            <p class="p-conflict-desc" id="ai-sc-desc"></p>
+            <dl class="p-conflict-dl" id="ai-sc-dl"></dl>
+            <div class="p-conflict-actions">
+              <button class="p-btn p-btn-sm" id="ai-sc-adopt" type="button">采用服务器当前状态</button>
+              <button class="p-btn p-btn-primary p-btn-sm" id="ai-sc-retry" type="button">按最新版本继续操作</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <noscript><p class="p-banner" data-tone="warn">请启用 JavaScript 查看 AI 额度倒计时与套餐台账。</p></noscript>
+  </main>
+
+  <nav class="p-bottom-nav" aria-label="移动导航">
+    <div class="p-bottom-nav-inner">
+      <a href="/">
+        <span class="p-bottom-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+        <span>主页</span>
+      </a>
+      <a href="/#compute">
+        <span class="p-bottom-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span>
+        <span>算力</span>
+      </a>
+      <a href="/subscriptions/" aria-current="page">
+        <span class="p-bottom-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+        <span>AI 订阅</span>
+      </a>
+    </div>
+  </nav>
+</body>
+</html>

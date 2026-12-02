@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理总览 · Cloud Ops Toolkit</title>
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+  <link rel="stylesheet" href="/portal-assets/dashboard.css">
+  <script defer src="/portal-assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="p-topbar">
+    <div class="p-shell p-topbar-inner">
+      <a class="p-brand" href="/"><span class="p-brand-mark" aria-hidden="true">C</span>Cloud Ops Toolkit</a>
+      <nav class="p-desktop-nav" aria-label="主导航">
+        <a href="/" aria-current="page">总览</a><a href="#compute">算力</a><a href="/subscriptions/">AI 订阅</a>
+      </nav>
+    </div>
+  </header>
+  <main class="p-shell dashboard">
+    <section class="ops-hero">
+      <div><p class="ops-mode" id="mode">正在连接</p><h1>管理总览</h1><p>查看主机、算力作业和 AI 订阅。</p></div>
+      <a class="ops-button secondary" href="/subscriptions/">打开 AI 订阅</a>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section class="ops-card" id="assets" aria-labelledby="assets-title">
+      <div class="ops-heading"><h2 id="assets-title">主机资产</h2><span id="host-count"></span></div>
+      <div class="ops-table"><table><thead><tr><th scope="col">名称</th><th scope="col">来源</th><th scope="col">状态</th></tr></thead>
+        <tbody id="hosts"></tbody></table></div>
+    </section>
+    <div class="ops-grid" id="compute">
+      <section class="ops-card">
+        <h2>算力</h2><p id="providers"></p>
+        <form id="preview-form" hidden>
+          <label for="plan">Colab 模拟规格</label>
+          <div class="ops-controls">
+            <select id="plan" name="plan"><option value="t4">NVIDIA T4</option><option value="l4">NVIDIA L4</option><option value="cpu">CPU</option></select>
+            <button class="ops-button" type="submit">预检</button>
+          </div>
+        </form>
+        <div id="confirmation" hidden>
+          <p id="ready"></p><button class="ops-button" id="apply" type="button">确认模拟申请</button>
+        </div>
+        <p id="compute-note"></p>
+      </section>
+      <section class="ops-card">
+        <h2>作业记录</h2><p id="empty-jobs">暂无作业。</p><ul class="ops-jobs" id="jobs"></ul>
+      </section>
+    </div>
+    <section class="ops-card" id="pair-section" hidden>
+      <h2>登记管理设备</h2>
+      <form id="pair-form">
+        <label for="ticket">短时配对票据</label>
+        <div class="ops-controls"><input type="password" id="ticket" required minlength="64" maxlength="64" autocomplete="off">
+          <button class="ops-button" type="submit">登记设备</button></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

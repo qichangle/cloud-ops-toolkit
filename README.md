@@ -4,7 +4,15 @@
 
 ## 快速体验
 
-安装 uv 后，在仓库根目录执行：
+在仓库根目录运行网页演示：
+
+```sh
+python3.12 -B status-site/project-api/web.py
+```
+
+打开终端显示的回环地址。总览页可以预检、确认和回收模拟 Colab 作业，AI 订阅页可以管理示例套餐、额度窗口、重置卡和续费记录。加 `--read-only` 可体验只读权限。演示进程退出后清除临时数据。
+
+安装 uv 后也可以运行命令行演示和回归：
 
 ```sh
 uv run --locked --script ops.py demo
@@ -26,6 +34,6 @@ uv run --locked --script ops.py check
 
 ## 自托管与维护
 
-按[运维流程](docs/operations.md)配置所需模块。当前版本以 CLI、服务模块和部署模板为主。库存样例从空清单起步。真实接入由部署者填写配置、核验厂商权限和费用。
+按[网页部署流程](docs/web.md)安装到 Linux，或按[运维流程](docs/operations.md)使用独立 CLI。站点配置包括真实域名、管理员配对和持久数据目录。网页首版提供资产、作业和订阅页面。真实算力申请继续通过现有工程 API 和厂商执行器提交。
 
 `ops.py list` 显示可独立运行的测试组，例如 `uv run --locked --script ops.py check project-api`。涉及 POSIX 权限的测试需要 Linux。

@@ -1,0 +1,21 @@
+[Unit]
+Description=Cloud Ops Toolkit web dashboard
+After=network.target
+
+[Service]
+User=cloudops-device
+Group=cloudops-device
+WorkingDirectory=/opt/cloudops/current
+EnvironmentFile=/etc/cloudops/web.env
+StateDirectory=cloudops-device
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B status-site/project-api/web.py --state-dir /var/lib/cloudops-device
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

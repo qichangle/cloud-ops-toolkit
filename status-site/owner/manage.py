@@ -91,6 +91,8 @@ def frame(stream, limit):
 
 
 def bridge(action, **fields):
+    if not hasattr(socket, "AF_UNIX"):
+        raise RequestError(503, "probe_service_unavailable")
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
             client.settimeout(17)

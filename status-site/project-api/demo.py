@@ -30,7 +30,7 @@ def finish(job_id, **details):
         raise RuntimeError("Simulated receipt was rejected")
 
 
-def run(directory):
+def configure(directory):
     jobs.DB = directory / "jobs.db"
     jobs.QUEUE_PAUSE = directory / "paused"
     jobs.CLOUD_PATHS = {name: (directory / f"enable-{name}", directory / f"{name}.sock")
@@ -38,6 +38,9 @@ def run(directory):
     jobs.initialize()
     api.initialize()
 
+
+def run(directory):
+    configure(directory)
     preview = str(uuid4())
     denied = request("preview", provider="colab", requestId=preview)["status"]
     queued = request("preview", write=True, provider="colab", requestId=preview)["job"]["status"]

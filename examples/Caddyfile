@@ -1,0 +1,10 @@
+# Set CLOUDOPS_SITE_HOST and CLOUDOPS_VIEWER_HASH in Caddy's service environment.
+{$CLOUDOPS_SITE_HOST} {
+	basic_auth {
+		viewer {$CLOUDOPS_VIEWER_HASH}
+	}
+	reverse_proxy 127.0.0.1:28744 {
+		header_up -Authorization
+		header_up X-CloudOps-Viewer 1
+	}
+}

@@ -27,3 +27,4 @@ gcp-catalog.json
 compute-catalog.json
 *.log
 local/
+.playwright-cli/
