@@ -1,0 +1,13 @@
+table inet cloudops_rak_gateway {
+ chain input { type filter hook input priority -8; policy accept;
+  iifname "tun77" drop
+ }
+ chain forward { type filter hook forward priority -8; policy drop;
+  iifname "tun77" ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4 } drop
+  iifname "tun77" oifname "ens7" ip saddr 10.84.11.2 accept
+  iifname "ens7" oifname "tun77" ip daddr 10.84.11.2 ct state established,related accept
+ }
+ chain nat { type nat hook postrouting priority srcnat; policy accept;
+  iifname "tun77" oifname "ens7" ip saddr 10.84.11.2 snat ip to 198.51.100.20
+ }
+}

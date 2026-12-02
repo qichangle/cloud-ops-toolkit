@@ -1,0 +1,12 @@
+[Unit]
+Description=Local owner queue for the Phoenix Google Cloud worker
+
+[Socket]
+ListenStream=/run/cloudops-google-jobs.sock
+SocketUser=cloudops-google
+SocketGroup=cloudops-google
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

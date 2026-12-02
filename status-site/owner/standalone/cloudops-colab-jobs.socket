@@ -1,0 +1,12 @@
+[Unit]
+Description=Local owner queue for the Phoenix Colab worker
+
+[Socket]
+ListenStream=/run/cloudops-colab-jobs.sock
+SocketUser=cloudops-colab
+SocketGroup=cloudops-colab
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

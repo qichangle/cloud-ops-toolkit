@@ -1,0 +1,10 @@
+[Unit]
+Description=A1 fixed egress gateway
+After=network.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/etc/cloudops-egress/gateway start
+ExecStop=/etc/cloudops-egress/gateway stop
+[Install]
+WantedBy=multi-user.target

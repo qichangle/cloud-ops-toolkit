@@ -1,0 +1,15 @@
+table inet cloudops_fixed_egress {
+ chain return_route { type route hook output priority mangle + 2; policy accept;
+  ct direction reply ct original ip daddr 10.84.10.8 meta mark set meta mark | 0x20000000
+ }
+ chain output { type filter hook output priority filter + 8; policy drop;
+  oifname { "lo", "tun77", "tailscale0" } accept
+  oifname "enp0s6" meta mark & 0x00ff0000 == 0x00080000 accept
+  oifname "enp0s6" ct direction reply ct original ip daddr 10.84.10.8 accept
+  oifname "enp0s6" ip daddr { 10.84.10.0/24, 169.254.0.0/16 } accept
+  oifname "enp0s6" udp sport 68 udp dport 67 accept
+  oifname "enp0s6" ip daddr 198.51.100.20 tcp dport 44645 meta skuid { 0, "cloudops-live" } accept
+  oifname "enp0s6" ip6 daddr { fe80::/10, ff02::/16 } accept
+  counter drop
+ }
+}

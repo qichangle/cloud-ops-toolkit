@@ -1,0 +1,10 @@
+{
+  "a1_host": "example-origin",
+  "a1_iface": "enp0s6",
+  "a1_private": "10.84.10.8",
+  "a1_lan": "10.84.10.0/24",
+  "a1_public": "192.0.2.10",
+  "rak_host": "example-gateway",
+  "rak_iface": "ens7",
+  "rak_public": "198.51.100.20"
+}

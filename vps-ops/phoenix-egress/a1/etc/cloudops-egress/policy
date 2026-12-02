@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+case "$1" in
+guard)
+ nft list table inet cloudops_fixed_egress >/dev/null 2>&1 || nft -f /etc/cloudops-egress/guard.nft ;;
+route)
+ ip -4 route replace unreachable default metric 32000 table 210
+ # The ordinary main table retains DHCP, directly connected and OCI link-local routes.
+ ip -4 rule add pref 6101 fwmark 0x20000000/0x20000000 lookup main
+ ip -4 rule add pref 6102 from 10.84.10.8/32 lookup main
+ ip -4 rule add pref 6103 to 198.51.100.20/32 ipproto tcp dport 44645 lookup main
+ ip -4 rule add pref 6104 lookup main suppress_prefixlength 0
+ ip -4 rule add pref 6105 lookup 210 ;;
+undo)
+ for pref in 6105 6104 6103 6102 6101; do
+   ip -4 rule del pref "$pref" 2>/dev/null || true
+ done
+ nft delete table inet cloudops_fixed_egress 2>/dev/null || true ;;
+esac

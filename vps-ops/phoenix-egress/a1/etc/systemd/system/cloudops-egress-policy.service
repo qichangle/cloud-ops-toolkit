@@ -1,0 +1,11 @@
+[Unit]
+Description=Phoenix host IPv4 fixed egress policy
+Requires=cloudops-egress-guard.service
+After=cloudops-egress-guard.service network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/etc/cloudops-egress/policy route
+[Install]
+WantedBy=multi-user.target

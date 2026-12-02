@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+systemctl stop cloudops-egress-rebuild-rollback.timer 2>/dev/null || true
+systemctl disable cloudops-egress-policy cloudops-egress-guard cloudops-egress-tunnel 2>/dev/null || true
+systemctl stop cloudops-egress-policy cloudops-egress-guard
+/etc/cloudops-egress/policy undo
+systemctl stop cloudops-egress-tunnel
+if test -f /etc/systemd/resolved.conf.d/81-cloudops-egress.conf; then
+ rm /etc/systemd/resolved.conf.d/81-cloudops-egress.conf
+ systemctl restart systemd-resolved
+fi

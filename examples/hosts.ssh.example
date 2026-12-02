@@ -1,0 +1,9 @@
+Host cloud-ops-origin
+    HostName origin.example.invalid
+    User cloudops
+    IdentityFile ~/.ssh/cloudops-example
+    UserKnownHostsFile ~/.ssh/known_hosts_cloudops
+    GlobalKnownHostsFile none
+    StrictHostKeyChecking yes
+    IdentitiesOnly yes
+    ForwardAgent no

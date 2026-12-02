@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+case "$1" in
+start)
+ nft list table inet cloudops_rak_gateway >/dev/null 2>&1 || nft -f /etc/cloudops-egress/tun-gateway.nft
+ ip link show tun77 >/dev/null 2>&1 || ip tuntap add dev tun77 mode tun user cloudops-egress
+ ip addr replace 10.84.11.1 peer 10.84.11.2/32 dev tun77
+ ip link set tun77 mtu 1380 up
+ sysctl -qw net.ipv4.ip_forward=1 ;;
+stop)
+ sysctl -qw net.ipv4.ip_forward=0
+ ip tuntap del dev tun77 mode tun
+ nft delete table inet cloudops_rak_gateway ;;
+esac
